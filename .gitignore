@@ -1,0 +1,48 @@
+# 构建输出目录
+build/
+iso/
+
+# 最终生成的镜像文件
+*.iso
+*.bin
+*.elf
+*.img
+
+# 编译中间文件
+*.o
+*.a
+*.so
+*.dll
+*.exe
+*.out
+*.map
+
+# 依赖文件（如果生成在源码目录）
+*.d
+
+# 编辑器临时文件
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.bak
+
+# 调试符号（如果单独生成）
+*.dbg
+*.sym
+
+# 日志文件
+*.log
+
+# 虚拟机配置（如果放在项目目录）
+*.vbox
+*.vdi
+*.vmdk
+*.vhd
+
+# 其他可能的输出目录
+# 如果你的makefile有其他自定义输出，可添加
+# 例如：
+# out/
+# dist/
