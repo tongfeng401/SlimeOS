@@ -11,12 +11,15 @@ DEPS_DIR = $(BUILD)/deps
 CFLAGS = -m32 -ffreestanding -gdwarf-2 -O0 -I$(INC) -fno-pie -fno-stack-protector -fno-builtin -nostdinc -Wall -Wextra -MMD -MP -MF $(DEPS_DIR)/$*.d
 SFLAGS = --32
 LDFLAGS = -m32 -nostdlib -ffreestanding -Wl,-melf_i386
+OBJS = $(BUILD)/kernel/boot.o \
+	$(BUILD)/kernel/kernel.o \
+	$(BUILD)/kernel/terminal.o \
+	$(BUILD)/kernel/gdt.o
 
-master: build/kernel/kernel.o \
-	build/kernel/boot.o \
-	build/kernel/terminal.o
+master: $(OBJS)
 
 install: iso/boot/SlimeKernel.bin
+	mkdir $(BUILD)/iso
 
 clean:
 	rm -rf $(BUILD)
@@ -34,8 +37,6 @@ $(BUILD)/%.o: $(SRC)/%.c
 	mkdir -p $(dir $(DEPS_DIR)/$*.d)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-$(ISO)/boot/SlimeKernel.bin: $(BUILD)/kernel/boot.o \
-	$(BUILD)/kernel/kernel.o \
-	$(BUILD)/kernel/terminal.o
+$(ISO)/boot/SlimeKernel.bin: $(OBJS) 
 	mkdir -p $(dir $@)
 	$(CC) $(LDFLAGS) -T $(SRC)/kernel/link.ld -o $@ -ffreestanding -O2 -nostdlib -Wl,-melf_i386 $^

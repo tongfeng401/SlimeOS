@@ -77,15 +77,50 @@ void terminal_putentryat(uint8_t ch, uint8_t color, size_t x, size_t y)
     terminal_buffer[index] = vga_entry(ch, color);
 }
 
+void terminal_scroll()
+{
+    for (size_t y = 0; y < VGA_HEIGHT - 1; y++)
+    {
+        for (size_t x = 0; x < VGA_WIDTH; x++)
+        {
+            const size_t paste_index = y * VGA_WIDTH + x;
+            const size_t copy_index = paste_index + VGA_WIDTH;
+            terminal_buffer[paste_index] = terminal_buffer[copy_index];
+        }
+    }
+
+    size_t last_row = VGA_HEIGHT - 1;
+    
+    for (size_t x = 0; x < VGA_WIDTH; x++)
+    {
+        const size_t index = last_row * VGA_WIDTH + x;
+        terminal_buffer[index] = vga_entry(' ', terminal_color);
+    }
+    
+}
+
 void terminal_putchar(uint8_t ch)
 {
+    if (ch == '\n')
+    {
+        terminal_column = 0;
+        if (++terminal_row == VGA_HEIGHT)
+        {
+            terminal_scroll();
+            terminal_row--;
+        }
+        return;
+    }
+
     terminal_putentryat(ch, terminal_color, terminal_column, terminal_row);
+
     if (++terminal_column == VGA_WIDTH)
     {
         terminal_column = 0;
         if (++terminal_row == VGA_HEIGHT)
         {
-            terminal_row = 0;
+            terminal_scroll();
+            terminal_row--;
         }
         
     }

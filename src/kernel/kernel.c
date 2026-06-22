@@ -12,7 +12,10 @@ void kernel_main(void* multiboot_structure, uint32_t magicnumber)
 {
     (void)multiboot_structure;   // 抑制警告
     (void)magicnumber;
+    gdt_init();
+    gdt_load();
     terminal_init();
-    terminal_print("Welcome to SlimeOS!");
+    terminal_print("Welcome to SlimeOS!\n");
+
     while (1);
 }
