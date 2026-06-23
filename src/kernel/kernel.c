@@ -14,6 +14,9 @@ void kernel_main(void* multiboot_structure, uint32_t magicnumber)
     (void)magicnumber;
     gdt_init();
     gdt_load();
+    interruptionManager();
+    activate();
+
     terminal_init();
     terminal_print("Welcome to SlimeOS!\n");
 

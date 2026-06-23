@@ -21,4 +21,10 @@ SECTIONS
         *(COMMON)
         *(.bss)
     }
+
+    /DISCARD/ :
+    {
+    *(.comment)
+    *(.note.gnu.build-id)
+    }
 }
