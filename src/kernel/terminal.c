@@ -1,4 +1,8 @@
-#include<kernel.h>
+#include<terminal.h>
+
+port_t io_port = {0x60};
+port_t crtc_index = {0x3D4};
+port_t crtc_data = {0x3D5};
 
 enum vga_color {
 	VGA_COLOR_BLACK = 0,
@@ -17,6 +21,25 @@ enum vga_color {
 	VGA_COLOR_LIGHT_MAGENTA = 13,
 	VGA_COLOR_LIGHT_BROWN = 14,
 	VGA_COLOR_WHITE = 15,
+};
+
+uint8_t sct[256] = {
+    0, 0, '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 0, 0, 0, 0,
+    'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '[', ']', '\n', 0, 'a', 's',
+    'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', 0, 0, '\\', 'z', 'x', 'c', 'v',
+    'b', 'n', 'm', ',', '.', '/', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
 uint8_t vga_entry_color(enum vga_color font_color, enum vga_color background_color)
@@ -42,6 +65,9 @@ size_t strlen(const char* str)
 #define VGA_WIDTH  80
 #define VGA_HEIGHT 25
 #define VGA_MEMORY  0xB8000
+
+#define CRTC_H 0x0E
+#define CRTC_L 0x0F
 
 size_t terminal_row;
 size_t terminal_column;
@@ -99,6 +125,16 @@ void terminal_scroll()
     
 }
 
+void terminal_setcursor(size_t column, size_t row)
+{
+    size_t position = row * VGA_WIDTH + column;
+    write8(CRTC_H, crtc_index);
+    write8((uint8_t)(position >> 8), crtc_data);
+    write8(CRTC_L, crtc_index);
+    write8((uint8_t)(position & 0xFF), crtc_data);
+
+}
+
 void terminal_putchar(uint8_t ch)
 {
     if (ch == '\n')
@@ -106,9 +142,10 @@ void terminal_putchar(uint8_t ch)
         terminal_column = 0;
         if (++terminal_row == VGA_HEIGHT)
         {
-            terminal_scroll();
             terminal_row--;
+            terminal_scroll();
         }
+        terminal_setcursor(terminal_column, terminal_row);
         return;
     }
 
@@ -119,11 +156,12 @@ void terminal_putchar(uint8_t ch)
         terminal_column = 0;
         if (++terminal_row == VGA_HEIGHT)
         {
-            terminal_scroll();
             terminal_row--;
+            terminal_scroll();
         }
-        
+
     }
+    terminal_setcursor(terminal_column, terminal_row);
     
 }
 
@@ -138,4 +176,61 @@ void terminal_write(const char* str, size_t size)
 void terminal_print(const char* str)
 {
     terminal_write(str, strlen(str));
+}
+
+void terminal_print_num(uint32_t num)
+{
+    if (num == 0)
+    {
+        terminal_putchar('0');
+        return;
+    }
+    
+    char str[32];
+    size_t i = 0;
+    while (num > 0)
+    {
+        str[i++] = num % 10;
+        num /= 10;
+    }
+    while (i > 0)
+    {
+        terminal_putchar('0' + str[--i]);
+    }
+    
+}
+
+void terminal_print_hex(uint32_t num)
+{
+    if (num == 0)
+    {
+        terminal_putchar('0');
+        return;
+    }
+    
+    char str[32];
+    size_t i = 0;
+    while (num > 0)
+    {
+        str[i++] = num % 16;
+        num /= 16;
+    }
+    terminal_print("0x");
+    while (i > 0)
+    {
+        if (str[--i] < 10) terminal_putchar('0' + str[i]);
+        else terminal_putchar('A' + (str[i] - 10));
+    }
+    
+}
+
+uint8_t terminal_scan()
+{
+    uint8_t scan_code = read32(io_port);
+    if (sct[scan_code] != 0)
+    {
+        terminal_putchar(sct[scan_code]);
+    }
+    
+    return scan_code;
 }

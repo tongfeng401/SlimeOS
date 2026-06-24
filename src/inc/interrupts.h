@@ -3,6 +3,7 @@
 
 #include<type.h>
 #include<pic.h>
+#include<terminal.h>
 
 typedef struct
 {
@@ -26,8 +27,6 @@ extern void setInterruptDescriptorTableEntry(
     uint8_t DescriptorPrivilegeLevel,
     uint8_t DescriptorType
 );
-
-void terminal_print(const char* str);
 
 void interruptionManager();
 

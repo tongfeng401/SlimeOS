@@ -96,6 +96,8 @@ void doInterrupt(uint8_t interruptNumber, uint32_t esp)
 {
     (void)esp;
     pic_send_eoi(interruptNumber);
-    if (interruptNumber == 32) terminal_print("Interrupt loaded successfully!\n");
+    if (interruptNumber == 33) {
+        terminal_scan();
+    }
     // return esp;
 }
