@@ -3,6 +3,7 @@ ENTRY(_start)
 SECTIONS
 {
     . = 2M;
+    _kernel_start = .;
     .text BLOCK(4K) : ALIGN(4K)
     {
         *(.multiboot)
@@ -24,7 +25,8 @@ SECTIONS
 
     /DISCARD/ :
     {
-    *(.comment)
-    *(.note.gnu.build-id)
+        *(.comment)
+        *(.note.gnu.build-id)
     }
+    _kernel_end = .;
 }

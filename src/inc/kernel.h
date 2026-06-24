@@ -6,5 +6,7 @@
 #include<port.h>
 #include<interrupts.h>
 #include<terminal.h>
+#include<pmm.h>
+#include<multiboot.h>
 
 #endif
