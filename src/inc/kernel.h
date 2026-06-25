@@ -8,5 +8,6 @@
 #include<terminal.h>
 #include<pmm.h>
 #include<multiboot.h>
+#include<heap.h>
 
 #endif

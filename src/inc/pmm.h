@@ -9,8 +9,9 @@
 #define PAGE_MAX_COUNT  ((MEMORY_MAX_SIZE / PAGE_SIZE) + 7)
 
 extern char _kernel_start[], _kernel_end[];
+extern uint32_t page_pd_addr;
 
-typedef struct
+typedef struct page_entry
 {
     uint32_t present         : 1;
     uint32_t rw              : 1;   // 读写
@@ -36,5 +37,7 @@ void pmm_free_page(uint32_t addr);
 void pmm_init(uint32_t memory_kb);
 uint32_t page_init();
 void pmm_enable(uint32_t page_dir_phys);
+
+void map_page(uint32_t vir_addr, uint32_t phy_addr, uint32_t flag);
 
 #endif

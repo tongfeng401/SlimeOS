@@ -1,7 +1,7 @@
 #include<pmm.h>
 
 static uint8_t memory_map[BITMAP_MAX_SIZE];
-
+uint32_t page_pd_addr = 0;
 
 uint32_t page_count = 0;
 
@@ -44,8 +44,9 @@ void pmm_free_page(uint32_t addr)
 
 uint32_t page_init()
 {
-    uint32_t kernel_stop_page = ((uint32_t)&_kernel_end + PAGE_SIZE - 1) / PAGE_SIZE;
-    uint32_t totle_page = kernel_stop_page;
+    // uint32_t kernel_stop_page = ((uint32_t)&_kernel_end + PAGE_SIZE - 1) / PAGE_SIZE;
+    uint32_t totle_page = page_count;
+    if (totle_page == 0) return 0;
     uint32_t table_count = (totle_page + 1023) / 1024;
 
     uint32_t page_direction_addr = pmm_alloc_page();
@@ -59,17 +60,7 @@ uint32_t page_init()
     page_entry_t *page_direction = (page_entry_t*)page_direction_addr;
     for (size_t i = 0; i < PAGE_SIZE / 4; i++)
         {
-            page_direction[i].present = 0;
-            page_direction[i].rw = 0;
-            page_direction[i].us = 0;
-            page_direction[i].write_through = 0;
-            page_direction[i].cache_disable = 0;
-            page_direction[i].accessed = 0;
-            page_direction[i].dirty = 0;
-            page_direction[i].page_size = 0;
-            page_direction[i].global = 0;
-            page_direction[i].available = 0;
-            page_direction[i].frame = 0;
+            ((uint32_t*)page_direction)[i] = 0;
         }
 
     for (size_t tabble_i = 0; tabble_i < table_count; tabble_i++)
@@ -82,17 +73,7 @@ uint32_t page_init()
         }
         for (size_t i = 0; i < PAGE_SIZE / 4; i++)
         {
-            kernel_page_table[i].present = 0;
-            kernel_page_table[i].rw = 0;
-            kernel_page_table[i].us = 0;
-            kernel_page_table[i].write_through = 0;
-            kernel_page_table[i].cache_disable = 0;
-            kernel_page_table[i].accessed = 0;
-            kernel_page_table[i].dirty = 0;
-            kernel_page_table[i].page_size = 0;
-            kernel_page_table[i].global = 0;
-            kernel_page_table[i].available = 0;
-            kernel_page_table[i].frame = 0;
+            ((uint32_t*)kernel_page_table)[i] = 0;
         }
 
         page_direction[tabble_i].present = 1;
@@ -112,6 +93,7 @@ uint32_t page_init()
 
     }
     
+    page_pd_addr = page_direction_addr;
     return page_direction_addr;
 }
 
@@ -159,4 +141,42 @@ void pmm_init(uint32_t memory_kb)
         pmm_set_page(i);
     }
     
+}
+
+void map_page(uint32_t vir_addr, uint32_t phy_addr, uint32_t flag)
+{
+    uint32_t pt_index = vir_addr >> 12;
+    uint32_t pd_index = (vir_addr >> 22) & 0x3FF;
+    
+    page_entry_t *pd = (page_entry_t*)page_pd_addr;
+    page_entry_t *pt;
+
+    uint32_t pt_phy;
+
+    if (!(pd[pd_index].present))
+    {
+        pt_phy = pmm_alloc_page();
+        if (pt_phy == (uint32_t)-1) return;
+        pt = (page_entry_t*)pt_phy;
+
+        pd[pd_index].present = 1;
+        pd[pd_index].rw = (flag & 2) ? 1 : 0;
+        pd[pd_index].us = (flag & 4) ? 1 : 0;
+        pd[pd_index].frame = pt_phy >> 12;
+            
+        for (size_t i = 0; i < PAGE_SIZE / 4; i++) ((uint32_t*)pt)[i] = 0;
+            
+    }
+    else
+    {
+        pt_phy = pd[pd_index].frame << 12;
+        pt = (page_entry_t*)pt_phy;
+    }
+
+    pt[pt_index].present = 1;
+    pt[pt_index].rw = (flag & 2) ? 1 : 0;
+    pt[pt_index].us = (flag & 4) ? 1 : 0;
+    pt[pt_index].frame = phy_addr >> 12;
+
+    __asm__ volatile("invlpg (%0)" : : "r"(vir_addr) : "memory");
 }

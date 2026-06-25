@@ -19,7 +19,8 @@ OBJS = $(BUILD)/kernel/boot.o \
 	$(BUILD)/kernel/interrupts.o \
 	$(BUILD)/kernel/interruptstubs.o \
 	$(BUILD)/kernel/pic.o \
-	$(BUILD)/kernel/pmm.o
+	$(BUILD)/kernel/pmm.o \
+	$(BUILD)/kernel/heap.o
 
 master: $(OBJS)
 

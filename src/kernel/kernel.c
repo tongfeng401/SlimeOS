@@ -55,6 +55,18 @@ void kernel_main(uint32_t addr, uint32_t magic)
     uint32_t page_addr = page_init();
     pmm_enable(page_addr);
 
+    heap_init();
+
+    // char* str = (char*)kmalloc(32);
+
+    // if (str)
+    // {
+    //     str[0] = 'h';
+    //     terminal_print(str);
+    //     kmfree(str);
+    // }
+    
+
     terminal_init();
     terminal_print("Welcome to SlimeOS!\n");
     // terminal_print("Memory: ");
