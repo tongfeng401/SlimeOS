@@ -13,14 +13,6 @@ SFLAGS = --32
 LDFLAGS = -m32 -nostdlib -ffreestanding -Wl,-melf_i386
 OBJS = $(BUILD)/kernel/boot.o \
 	$(BUILD)/kernel/kernel.o \
-	$(BUILD)/kernel/terminal.o \
-	$(BUILD)/kernel/gdt.o \
-	$(BUILD)/kernel/port.o \
-	$(BUILD)/kernel/interrupts.o \
-	$(BUILD)/kernel/interruptstubs.o \
-	$(BUILD)/kernel/pic.o \
-	$(BUILD)/kernel/pmm.o \
-	$(BUILD)/kernel/heap.o
 
 master: $(OBJS)
 
