@@ -1,10 +1,10 @@
 .set ALIGN, 1<<0
 .set MEMINFO, 1<<1
-.set FLAG, ALIGN || MEMINFO
+.set FLAG, ALIGN | MEMINFO
 .set MAGIC, 0x1badb002
 .set CHECKSUM, -(FLAG + MAGIC)
 
-.section .multiboot
+.section .multiboot, "a"
 .align 4
 .long MAGIC
 .long FLAG
