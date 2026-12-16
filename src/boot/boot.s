@@ -20,7 +20,7 @@ stack_top:
 .global _start
 .type _start, @function
 _start:
-    mov $stack_top, %esp
+    mov esp, offset stack_top
     call kernel_main
     
     cli
