@@ -3,6 +3,7 @@ SRC = src
 INCLUDE = inc
 OBJ = obj
 ISO = iso
+LOG = log
 
 CROSS = i686-elf-
 AS = ${CROSS}as
@@ -10,11 +11,11 @@ CC = ${CROSS}gcc
 LD = ${CROSS}ld
 
 ASFLAGS = -msyntax=intel -mnaked-reg
-CFLAGS = -masm=intel -std=gnu99 -ffreestanding -O0 -Wall -Wextra -g -I ${INCLUDE}
+CFLAGS = -masm=intel -std=gnu99 -ffreestanding -O0 -Wall -Wextra -g -nostdinc -I ${INCLUDE}
 LDFLAGS = -ffreestanding -O0 -nostdlib -lgcc
 
 # 自动获取所有 C 和汇编文件（不用每次加文件都要手动改 Makefile）
-C_SOURCES   = $(wildcard $(SRC)/kernel/*.c)
+C_SOURCES   = $(wildcard $(SRC)/kernel/*.c) $(wildcard $(SRC)/drivers/*.c)
 ASM_SOURCES = $(wildcard $(SRC)/boot/*.s) $(wildcard $(SRC)/arch/*.s)
 
 C_OBJS   = $(patsubst $(SRC)/%.c, $(OBJ)/%.o, $(C_SOURCES))
@@ -44,7 +45,7 @@ ${ISO}/boot/kernel.elf: ${ALL_OBJS}
 	grub-mkrescue -o $@ iso
 
 qemu: all
-	qemu-system-i386 -cdrom SlimeOS.iso -s -S
+	qemu-system-i386 -cdrom SlimeOS.iso -no-reboot -d int -D ${LOG}/int.log -serial file:${LOG}/serial.log -s -S
 
 clean:
 	rm -rf ${OBJ}/*

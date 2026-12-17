@@ -1,8 +1,8 @@
 #ifndef GDT_H
 #define GDT_H
 
-#include "stdint.h"
-#include "tss.h"
+#include "kernel/stdint.h"
+#include "kernel/tss.h"
 
 typedef struct gdt_entry{
     uint16_t limit_low;

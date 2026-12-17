@@ -1,7 +1,7 @@
 #ifndef TSS_H
 #define TSS_H
 
-#include "stdint.h"
+#include "kernel/stdint.h"
 
 typedef struct tss_entry_t{
     uint32_t prev_tss;

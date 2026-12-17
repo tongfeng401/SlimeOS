@@ -1,4 +1,4 @@
-#include "gdt.h"
+#include "kernel/gdt.h"
 
 gdt_t gdt[6];
 
