@@ -37,6 +37,7 @@ void print(const uint8_t *word)
     for (uint16_t i = 0; i < strlen(word); i++)
     {
         putchar(word[i]);
+        serial_put(word[i]);
     }
 }
 

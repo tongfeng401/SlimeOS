@@ -2,6 +2,7 @@
 #define STDIO_H
 
 #include "kernel/stdint.h"
+#include "drivers/serial.h"
 
 typedef struct stream
 {

@@ -13,7 +13,7 @@ void tss_init(void)
 
 void tss_load(uint16_t sel)
 {
-    asm volatile("ltr ax" : : "a"(sel));
+    __asm__ volatile("ltr ax" : : "a"(sel));
 }
 
 void tss_set_kernel_stack(uint32_t esp0)

@@ -45,7 +45,7 @@ ${ISO}/boot/kernel.elf: ${ALL_OBJS}
 	grub-mkrescue -o $@ iso
 
 qemu: all
-	qemu-system-i386 -cdrom SlimeOS.iso -no-reboot -d int -D ${LOG}/int.log -serial file:${LOG}/serial.log -s -S
+	qemu-system-i386 -cdrom SlimeOS.iso -no-reboot -d int -D ${LOG}/int.log -serial stdio -s -S | tee ${LOG}/serial.log
 
 clean:
 	rm -rf ${OBJ}/*
