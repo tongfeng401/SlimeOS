@@ -13,14 +13,12 @@
 .section .bss
 .align 16
 
-.global stack_guard_magic
+.global stack_guard_page
 .global stack_bottom
 .global stack_top
 
-stack_guard:
-.skip 12
-stack_guard_magic:
-.skip 4
+stack_guard_page:
+.skip 4096
 stack_bottom:
 .skip 16384
 stack_top:
@@ -40,8 +38,6 @@ _start:
     mov eax, 0xaaaaaaaa
     rep stosd
 
-    mov dword ptr [stack_guard_magic], 0xDEADBEEF
-    
     push esi
     push edx
     call kernel_main

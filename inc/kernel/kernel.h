@@ -1,6 +1,8 @@
 #ifndef KERNEL_H
 #define KERNEL_H
 
+#include "kernel/multiboot.h"
+#include "kernel/mmap.h"
 #include "kernel/gdt.h"
 #include "kernel/idt.h"
 #include "kernel/stdio.h"
@@ -8,6 +10,10 @@
 #include "drivers/serial.h"
 #include "drivers/pic.h"
 #include "drivers/pit.h"
+#include "kernel/pmm.h"
+#include "kernel/paging.h"
+
+extern uint32_t multiboot_info_addr;
 
 void kprint(const uint8_t *word);
 void cpu_stop(void);

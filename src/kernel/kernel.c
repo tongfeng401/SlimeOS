@@ -1,8 +1,10 @@
 #include "kernel/kernel.h"
 
-extern uint32_t stack_guard_magic;
 extern uint8_t  stack_bottom[];
 extern uint8_t  stack_top[];
+extern uint8_t  stack_guard_page[];
+uint32_t multiboot_info_addr;
+uint32_t max_phy;
 
 void kprint(const uint8_t *word)
 {
@@ -22,12 +24,23 @@ void cpu_stop(void)
     __asm__ volatile("cli; hlt");
 }
 
-void kernel_main(uint32_t magic, uint32_t info)
+void kernel_main(uint32_t magic, uint32_t info_addr)
 {
     serial_init();
     vga_init();
     kprint("serial loaded successfully!\n");
     kprint("vga loaded successfully!\n");
+
+    if (magic != MULTIBOOT_BOOTLOADER_MAGIC)
+    {
+        kprint("bad multiboot magic\n");
+        cpu_stop();
+    }
+
+    multiboot_info_addr = info_addr;
+    parse_mmap(info_addr);
+    max_phy = calc_max_phy();
+    
     gdt_init();
     kprint("gdt loaded successfully!\n");
     idt_init();
@@ -37,6 +50,10 @@ void kernel_main(uint32_t magic, uint32_t info)
     pit_init(100);
     kprint("pit loaded successfully!\n");
     pic_clear_mask(0x00);
+    pmm_init();
+    kprint("pmm loaded successfully!\n");
+    paging_init(max_phy);
+    kprint("paging enable!\n");
     print("Hello,SlimeOS!\n");
 
     __asm__ volatile("sti");

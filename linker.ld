@@ -4,24 +4,37 @@ SECTIONS
 {
     . = 2M;
 
+    __kernel_start = .;
+
     .text BLOCK(4K) : ALIGN(4K)
     {
         *(.multiboot)
-        *(.text)
+        *(.text*)
     }
 
     .rodata BLOCK(4K) : ALIGN(4K)
     {
-        *(.rodata)
+        *(.rodata*)
     }
 
     .data BLOCK(4K) : ALIGN(4K)
     {
-        *(.data)
+        *(.data*)
     }
 
     .bss BLOCK(4K) : ALIGN(4K)
     {
-        *(.bss)
+        *(COMMON)
+        *(.bss*)
+    }
+
+    . = ALIGN(4K);
+    __kernel_end = .;
+
+    /DISCARD/ :
+    {
+        *(.comment)
+        *(.eh_frame)
+        *(.note*)
     }
 }
