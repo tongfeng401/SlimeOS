@@ -22,19 +22,32 @@ void cpu_stop(void)
     __asm__ volatile("cli; hlt");
 }
 
-void kernel_main()
+void kernel_main(uint32_t magic, uint32_t info)
 {
     serial_init();
     vga_init();
-    kprint("Hello,SlimeOS!\n");
+    kprint("serial loaded successfully!\n");
+    kprint("vga loaded successfully!\n");
     gdt_init();
     kprint("gdt loaded successfully!\n");
     idt_init();
     kprint("idt loaded successfully!\n");
-    int a=1/0;
+    pic_init();
+    kprint("pic loaded successfully!\n");
+    pit_init(100);
+    kprint("pit loaded successfully!\n");
+    pic_clear_mask(0x00);
+    print("Hello,SlimeOS!\n");
 
+    __asm__ volatile("sti");
     while (1)
     {
-        // Kernel main loop
+        __asm__ volatile("hlt");
     }
+}
+
+void kernel_process(void)
+{
+    vga_write();
+    vga_flush();
 }

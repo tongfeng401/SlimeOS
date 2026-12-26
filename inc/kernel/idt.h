@@ -19,11 +19,9 @@ typedef struct idt_ptr_t
 }__attribute__((packed)) idt_ptr_t;
 
 idt_t create_idt_t(uint32_t offset, uint32_t selector, uint8_t type_attributes);
-
+idt_t create_null_idt_t(void);
 idt_ptr_t create_idt_ptr_t(idt_t idt[], uint32_t count);
-
 void idt_flush(idt_ptr_t *idt_ptr);
-
 void idt_init(void);
 
 #endif

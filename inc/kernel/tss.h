@@ -25,9 +25,7 @@ typedef struct tss_entry_t{
 extern tss_t tss;
 
 void tss_init(void);
-
 void tss_load(uint16_t sel);
-
 void tss_set_kernel_stack(uint32_t esp0);
 
 #endif

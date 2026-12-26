@@ -1,5 +1,5 @@
 #ifndef VGA_H
-#define VAG_H
+#define VGA_H
 
 #include "kernel/stdint.h"
 #include "kernel/stdio.h"
@@ -28,22 +28,15 @@ typedef struct vga_t
     uint16_t screen[100][80];
     uint8_t monitor;
     uint8_t ptr[2];
-}__attribute__((packed)) vga_t;
+}__attribute__((packed)) vga_t; // vga_t 是一个结构体类型，包含一个 100x80 的屏幕缓冲区（screen），一个用于表示显示器的 8 位变量（monitor），以及一个 2 字节的指针数组（ptr）。该结构体使用 __attribute__((packed)) 指令进行紧凑存储，以减少内存对齐的填充。
 
-uint8_t paint(uint8_t bg, uint8_t fg, uint8_t blink);
-
+uint8_t paint(uint8_t bg, uint8_t fg, uint8_t blink); // paint 函数用于设置文本的背景色和前景色，并可以选择是否启用闪烁效果。该函数接受三个参数：bg 表示背景色，fg 表示前景色，blink 表示是否启用闪烁。
 void vga_clear(void);
-
 void vga_init(void);
-
 void vga_put(uint8_t character, uint8_t color);
-
 void vga_write(void);
-
 void vga_flush(void);
-
 void vga_enable_cursor(void);
-
 void vga_move_cursor(void);
 
 #endif

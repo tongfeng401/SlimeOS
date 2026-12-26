@@ -31,6 +31,9 @@ stack_top:
 _start:
     mov esp, offset stack_top
 
+    mov esi, ebx
+    mov edx, eax
+
     cld
     mov edi, offset stack_bottom
     mov ecx, 4096
@@ -39,6 +42,8 @@ _start:
 
     mov dword ptr [stack_guard_magic], 0xDEADBEEF
     
+    push esi
+    push edx
     call kernel_main
     
     cli

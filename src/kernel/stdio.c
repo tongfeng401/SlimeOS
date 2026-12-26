@@ -12,7 +12,7 @@ uint8_t stream_null(const iostream *stream)
 
 uint8_t stream_full(const iostream *stream)
 {
-    return stream->head_ptr + 1 == stream->tail_ptr;
+    return (stream->head_ptr + 1) % 512 == stream->tail_ptr;
 }
 
 void putchar(uint8_t character)

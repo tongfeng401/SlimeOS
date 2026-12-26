@@ -13,10 +13,23 @@ static const char *exception_names[32] = {
 
 void isr_dispatch(uint32_t int_no, uint32_t err_code)
 {
-    (void)err_code;
-    const uint8_t *name = (int_no < 31) ? exception_names[int_no] : "Unknow";
-    kprint("Exception:");
-    kprint(name);
-    kprint("\n");
-    for (;;) cpu_stop();
+    if (int_no < 32)
+    {
+        (void)err_code;
+        const uint8_t *name = (int_no < 31) ? exception_names[int_no] : "Unknow";
+        kprint("Exception:");
+        kprint(name);
+        kprint("\n");
+        for (;;) cpu_stop();
+    }
+
+    uint8_t irq = (uint8_t)(int_no - 32);
+
+    if (irq == 0)
+    {
+        kernel_process();
+    }
+    
+
+    pic_send_eoi(irq);
 }
