@@ -52,6 +52,7 @@ void kernel_main(uint32_t magic, uint32_t info_addr)
     pic_clear_mask(0x00);
     pmm_init();
     kprint("pmm loaded successfully!\n");
+    heap_init();
     paging_init(max_phy);
     kprint("paging enable!\n");
     print("Hello,SlimeOS!\n");

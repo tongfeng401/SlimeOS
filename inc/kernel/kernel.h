@@ -12,6 +12,7 @@
 #include "drivers/pit.h"
 #include "kernel/pmm.h"
 #include "kernel/paging.h"
+#include "kernel/heap.h"
 
 extern uint32_t multiboot_info_addr;
 

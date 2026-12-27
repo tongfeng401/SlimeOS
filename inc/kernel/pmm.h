@@ -4,6 +4,7 @@
 #include "kernel/stdint.h"
 #include "kernel/kernel.h"
 #include "kernel/mmap.h"
+#include "kernel/heap.h"
 
 #define PMM_PAGE_SIZE 4096u
 #define PMM_MAX_PAGES (512 * 1024 * 1024 / PMM_PAGE_SIZE)

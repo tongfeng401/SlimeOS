@@ -77,6 +77,10 @@ void pmm_init(void)
     mark_range_used(kstart, kend - kstart);
 
     if (multiboot_info_addr) mark_range_used(multiboot_info_addr & ~4096u, 4096);
+
+    uint32_t hb = ((uint32_t)__kernel_end + 4095u) & ~4095u;
+    mark_range_free(hb, HEAP_SIZE);
+    heap_base = hb;
 }
 
 uint32_t pmm_alloc_page(void)
