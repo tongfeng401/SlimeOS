@@ -10,6 +10,7 @@
 #include "drivers/serial.h"
 #include "drivers/pic.h"
 #include "drivers/pit.h"
+#include "drivers/key_board.h"
 #include "kernel/pmm.h"
 #include "kernel/paging.h"
 #include "kernel/heap.h"

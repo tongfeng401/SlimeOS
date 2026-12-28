@@ -7,5 +7,6 @@
 #include "kernel/kernel.h"
 #include "drivers/pic.h"
 #include "drivers/vga.h"
+#include "drivers/key_board.h"
 
 #endif

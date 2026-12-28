@@ -24,12 +24,19 @@ void isr_dispatch(uint32_t int_no, uint32_t err_code)
     }
 
     uint8_t irq = (uint8_t)(int_no - 32);
-
-    if (irq == 0)
-    {
-        kernel_process();
-    }
     
+    switch (irq)
+    {
+    case 0:
+        kernel_process();
+        break;
+    
+    case 1:
+        keyboard_scan();
+        
+    default:
+        break;
+    }
 
     pic_send_eoi(irq);
 }

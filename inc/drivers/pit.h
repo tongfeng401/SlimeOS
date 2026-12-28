@@ -3,6 +3,7 @@
 
 #include "kernel/stdint.h"
 #include "arch/io.h"
+#include "drivers/pic.h"
 
 #define PIT_CH0 0x40
 #define PIT_CH1 0x41

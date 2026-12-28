@@ -47,15 +47,16 @@ void kernel_main(uint32_t magic, uint32_t info_addr)
     kprint("idt loaded successfully!\n");
     pic_init();
     kprint("pic loaded successfully!\n");
-    pit_init(100);
+    pit_init(120);
     kprint("pit loaded successfully!\n");
-    pic_clear_mask(0x00);
     pmm_init();
     kprint("pmm loaded successfully!\n");
     heap_init();
     paging_init(max_phy);
     kprint("paging enable!\n");
+    keyboard_init();
     print("Hello,SlimeOS!\n");
+    scan();
 
     __asm__ volatile("sti");
     while (1)

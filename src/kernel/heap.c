@@ -77,10 +77,33 @@ void* kmalloc(size_t size)
 void kfree(void* ptr)
 {
     if (!ptr || !in_heap(ptr)) return;
-    block_t *b = (block_t*)((uint8_t*)ptr + sizeof(block_t));
-    if (!in_heap(b) || b->magic == BLOCK_MAGIC) return;
+    block_t *b = (block_t*)((uint8_t*)ptr - sizeof(block_t));
+    if (!in_heap(b) || b->magic != BLOCK_MAGIC) return;
     if (b->free) return;
     b->free = 1;
+
+    b = heap;
+
+    while (b && b->next)
+    {
+        if (b->magic != BLOCK_MAGIC || b->next->magic != BLOCK_MAGIC)
+        {
+            serial_write("heap corrupted\n");
+            return;
+        }
+        
+        if (!in_heap(b) || !in_heap(b->next)) return;
+
+        if (b->free && b->next->free)
+        {
+            b->size += b->next->size;
+            b->next = b->next->next;
+        }
+        else
+        {
+            b = b->next;
+        }
+    }
 }
 
 void heap_check(void)

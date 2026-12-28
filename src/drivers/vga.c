@@ -42,6 +42,11 @@ void vga_put(uint8_t character, uint8_t color)
         vga.ptr[1]++;
         break;
     
+    case '\b':
+        vga.ptr[0]--;
+        vga.screen[vga.ptr[1]][vga.ptr[0]] = 0;
+        break;
+    
     default:
         vga.screen[vga.ptr[1]][vga.ptr[0]] = c;
         if (vga.ptr[0] < 80 - 1)
@@ -55,6 +60,11 @@ void vga_put(uint8_t character, uint8_t color)
         }
         break;
     }
+    if (vga.ptr[1] - vga.monitor >= 25)
+    {
+        vga.monitor++;
+    }
+
     if (vga.ptr[1] >= 100 - 1)
     {
     }
@@ -62,18 +72,22 @@ void vga_put(uint8_t character, uint8_t color)
 
 void vga_write(void)
 {
-    uint16_t c;
+    uint8_t c;
     uint8_t color;
     color = paint(VGA_BLACK, VGA_WHITE, 0);
 
     while (1)
     {
-        c = read_out();
-        if (!(c >> 8)) break;
-        vga_put((uint8_t)c, color);
+        if (stream_null(&outstream)) break;
+
+        if (!stream_null(&outstream))
+        {
+            c = read(&outstream);
+        }
+
+
+        vga_put(c, color);
     }
-    
-    
 }
 
 void vga_flush(void)
