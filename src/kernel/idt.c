@@ -15,6 +15,8 @@ extern void isr36(void);    extern void isr37(void);    extern void isr38(void);
 extern void isr40(void);    extern void isr41(void);    extern void isr42(void);    extern void isr43(void);
 extern void isr44(void);    extern void isr45(void);    extern void isr46(void);    extern void isr47(void);
 
+extern void isr128(void);
+
 idt_t idt[256];
 
 idt_t create_idt_t(uint32_t offset, uint32_t selector, uint8_t type_attributes)
@@ -58,6 +60,7 @@ void idt_init(void)
     };
     for (size_t i = 0; i < 48; i++) idt[i] = create_idt_t((uint32_t)stubs[i], 0x08, 0x8e);
     for (size_t i = 48; i < 256; i++) idt[i] = create_null_idt_t();
+    idt[0x80] = create_idt_t((uint32_t)isr128, 0x08, 0xee);
     idt_ptr_t idt_ptr = create_idt_ptr_t(idt, 256);
     idt_flush(&idt_ptr);
 }

@@ -1,10 +1,11 @@
 #include "kernel/kernel.h"
 
-extern uint8_t  stack_bottom[];
-extern uint8_t  stack_top[];
-extern uint8_t  stack_guard_page[];
+// uint8_t  stack_bottom[];
+// uint8_t  stack_top[];
+// uint8_t  stack_guard_page[];
 uint32_t multiboot_info_addr;
 uint32_t max_phy;
+extern void enter_userland(uint32_t eip, uint32_t user_esp);
 
 void kprint(const uint8_t *word)
 {
@@ -17,6 +18,17 @@ void kprint(const uint8_t *word)
         serial_put(word[i]);
     }
     vga_flush();
+}
+
+void kprint_hex(uint32_t v)
+{
+    const uint8_t *digits = (const uint8_t *)"0123456789ABCDEF";
+    uint8_t buf[11];
+    buf[0] = '0'; buf[1] = 'x';
+    for (int i = 0; i < 8; i++)
+        buf[2 + i] = digits[(v >> (28 - i * 4)) & 0xF];
+    buf[10] = '\n';
+    /* 因为 kprint 需要 \0 结尾，这里得再加一个 0 */
 }
 
 void cpu_stop(void)
@@ -55,8 +67,12 @@ void kernel_main(uint32_t magic, uint32_t info_addr)
     paging_init(max_phy);
     kprint("paging enable!\n");
     keyboard_init();
+    tss_init();
+    tss_load(0x28);
     print("Hello,SlimeOS!\n");
-    scan();
+    // enter_userland(0x40000000, 0x40002000);
+    uint8_t word[10];
+    scan(word);
 
     __asm__ volatile("sti");
     while (1)

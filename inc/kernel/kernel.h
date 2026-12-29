@@ -14,10 +14,16 @@
 #include "kernel/pmm.h"
 #include "kernel/paging.h"
 #include "kernel/heap.h"
+#include "kernel/tss.h"
 
 extern uint32_t multiboot_info_addr;
+extern uint8_t  stack_bottom[];
+extern uint8_t  stack_top[];
+extern uint8_t  stack_guard_page[];
+
 
 void kprint(const uint8_t *word);
+void kprint_hex(uint32_t v);
 void cpu_stop(void);
 void kernel_process(void);
 

@@ -2,6 +2,7 @@
 #define TSS_H
 
 #include "kernel/stdint.h"
+#include "kernel/kernel.h"
 
 typedef struct tss_entry_t{
     uint32_t prev_tss;

@@ -1,5 +1,7 @@
 #include "kernel/stdio.h"
 
+static uint8_t is_stop;
+
 iostream outstream = {
     .head_ptr = 0,
     .tail_ptr = 0
@@ -97,28 +99,49 @@ static void instream_push(void)
     putchar(character);
     if (!stream_full(&instream))
     {
+        if (character == '\n') is_stop = 1;
         instream.buffer[instream.head_ptr] = character;
         instream.head_ptr++;
         if (instream.head_ptr == 512) instream.head_ptr = 0;
     }
 }
 
-uint8_t getchar(void)
-{
-    while (!stream_full(&instream) && !is_null())
-    {
-        instream_push();
-    }
-
-    return instream.buffer[instream.head_ptr - 1];
-}
-
-void scan(void)
+void instream_input(void)
 {
     keyboard_clear();
-    while (!stream_full(&instream))
+    is_stop = 0;
+
+    while (!stream_full(&instream) && !is_stop)
     {
         while (is_null()) __asm__ volatile("sti; hlt");
         instream_push();
     }
+
+}
+
+uint8_t getchar(void)
+{
+    uint8_t ch;
+    
+    if (!stream_full(&instream))
+    {
+        ch = instream.buffer[instream.tail_ptr];
+        instream.tail_ptr++;
+    }
+
+    return ch;
+}
+
+void scan(uint8_t* word)
+{
+    uint32_t i = 0;
+    instream_input();
+
+    while (!stream_null(&instream))
+    {
+        word[i] = getchar();
+        i++;
+    }
+    
+    word[i - 1] = '\0';
 }

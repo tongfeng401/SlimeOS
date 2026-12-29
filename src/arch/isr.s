@@ -65,6 +65,7 @@ ISR_NOERR   44
 ISR_NOERR   45
 ISR_NOERR   46
 ISR_NOERR   47
+ISR_NOERR   128
 
 isr_common:
     pusha
@@ -78,10 +79,9 @@ isr_common:
     mov fs, ax
     mov gs, ax
 
-    push [esp + 40]
-    push [esp + 40]
+    push esp
     call isr_dispatch
-    add esp, 8
+    add esp, 4
 
     pop eax
     mov ds, ax

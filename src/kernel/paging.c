@@ -41,4 +41,45 @@ void paging_init(uint32_t max_phy)
     __asm__ volatile("mov %0, cr0" : "=r"(cr0));
     cr0 |= 0x80000000u;
     __asm__ volatile("mov cr0, %0" : : "r"(cr0));
+
+    make_user_page();
+}
+
+void vmm_map_page(uint32_t va, uint32_t pa, uint32_t flags)
+{
+    uint16_t pdi = va >> 22;
+    uint16_t pti = (va >> 12) & 0x3ff;
+
+    if (!(page_dir[pdi] & PTE_P))
+    {
+        uint32_t pg_a = pmm_alloc_page();
+        uintptr_t *pg = (uintptr_t*)pg_a;
+        for (uint32_t i = 0; i < 1024; i++) pg[i] = 0;
+        page_dir[pdi] = pg_a | PTE_P | PTE_RW | PTE_US;
+    }
+    
+    uintptr_t *pg = (uintptr_t*)(page_dir[pdi] & ~0xfffu);
+    pg[pti] = pa | flags;
+
+    __asm__ volatile("invlpg [%0]" : : "r"(va) : "memory");
+}
+
+void make_user_page(void)
+{
+    uint32_t code_p = pmm_alloc_page();
+    uint32_t stack_p = pmm_alloc_page();
+
+    vmm_map_page(USER_VA_BASE,          code_p,  PTE_P | PTE_RW | PTE_US);
+    vmm_map_page(USER_VA_BASE + 0x1000, stack_p, PTE_P | PTE_RW | PTE_US);
+
+    uint8_t user_code[] = {
+    0xB8, 0x02, 0x00, 0x00, 0x00,   /* mov eax, 2 */
+    0xCD, 0x80,                     /* int 0x80 */
+    0xEB, 0xFE                      /* jmp $ */
+    };
+
+    /* 通过物理地址直接写（内核恒等映射可访问） */
+    uint8_t *p = (uint8_t *)code_p;
+    for (uint32_t i = 0; i < sizeof(user_code); i++)
+        p[i] = user_code[i];
 }
