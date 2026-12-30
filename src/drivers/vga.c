@@ -44,7 +44,7 @@ void vga_put(uint8_t character, uint8_t color)
     
     case '\b':
         vga.ptr[0]--;
-        vga.screen[vga.ptr[1]][vga.ptr[0]] = 0;
+        vga.screen[vga.ptr[1]][vga.ptr[0]] = VGA_BLANK;
         break;
     
     default:
@@ -105,11 +105,8 @@ void vga_flush(void)
 
 void vga_enable_cursor(void)
 {
-    outb(0x3d4, 0x0a);
-    uint8_t start = inb(0x3d5) & 0x1f;
-    outb(0x3d5, start & ~0x20);
-    outb(0x3D4, 0x0b);
-    outb(0x3D5, 0x0f);   // end scanline = 15，形成一条底线光标
+    outb(0x3D4, 0x0A); outb(0x3D5, 0x0E);  /* start=14 */
+    outb(0x3D4, 0x0B); outb(0x3D5, 0x0F);  /* end=15 */
 }
 
 void vga_move_cursor(void)

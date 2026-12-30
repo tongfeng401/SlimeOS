@@ -15,6 +15,9 @@ typedef struct key_board
     uintptr_t tail;
 }__attribute__((packed))scan_t;
 
+typedef void (*key_handle)(uint8_t sc);
+typedef uint8_t (*is_end)(void);
+
 uint8_t is_shift();
 uint8_t is_alt();
 uint8_t is_ctrl();
@@ -24,11 +27,13 @@ uint8_t is_number_lock();
 uint8_t is_e0_prefix();
 uint8_t is_null();
 uint8_t is_full();
+uint8_t scan_code_handle(uint16_t sc);
 void keyboard_init(void);
 void keyboard_scan(void);
 void keyboard_leds(uint8_t led);
 void keyboard_handle(uint8_t sc);
 uint8_t keyboard_read(void);
 void keyboard_clear(void);
+void keyboard_listen(is_end end_flag, key_handle fn, uint16_t end_key);
 
 #endif

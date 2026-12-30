@@ -20,6 +20,11 @@ void serial_put(uint8_t ch)
 {
     while (!serial_tx_empty());
     outb(COM1, ch);
+    if (ch == '\b')
+    {
+        outb(COM1, ' ');
+        outb(COM1, ch);
+    }
 }
 
 void serial_write(const uint8_t *word)

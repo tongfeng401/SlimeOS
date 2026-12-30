@@ -7,6 +7,25 @@ uint32_t alt_left, alt_right;
 uint32_t caps_lock, scroll_lock, number_lock;
 uint32_t e0_prefix;
 
+
+uint8_t scan_code_set[0x58] = {
+    0,27,'1','2','3','4','5','6','7','8','9','0','-','=','\b',
+    '\t','q','w','e','r','t','y','u','i','o','p','[',']','\n',
+    0,'a','s','d','f','g','h','j','k','l',';','\'','`',
+    0,'\\','z','x','c','v','b','n','m',',','.','/',0,'*',0,' ',0,
+    0,0,0,0,0,0,0,0,0,0,0,0,'7','8','9','-','4','5','6','+','1','2','3','0','.',
+    0,0,0,0,0
+};
+
+uint8_t shift_scan_code_set[0x58] = {
+    0,27,'!','@','#','$','%','^','&','*','(',')','_','+','\b',
+    '\t','Q','W','E','R','T','Y','U','I','O','P','{','}','\n',
+    0,'A','S','D','F','G','H','J','K','L',':','\"','~',
+    0,'|','Z','X','C','V','B','N','M','<','>','?',0,'*',0,' ',0,
+    0,0,0,0,0,0,0,0,0,0,0,0,'7','8','9','-','4','5','6','+','1','2','3','0','.',
+    0,0,0,0,0
+};
+
 uint8_t is_shift() {return shift_left || shift_right;}
 uint8_t is_alt() {return alt_left || alt_right;}
 uint8_t is_ctrl() {return ctrl_left || ctrl_right;}
@@ -23,6 +42,11 @@ uint8_t is_null()
 uint8_t is_full()
 {
     return (scan_code.head + 1) % 1024 == scan_code.tail;
+}
+
+uint8_t scan_code_handle(uint16_t sc)
+{
+    return (is_shift()) ? shift_scan_code_set[sc] : scan_code_set[sc];
 }
 
 void keyboard_init(void)
@@ -157,4 +181,23 @@ uint8_t keyboard_read(void)
         return sc;
     }    
     return 0x59;
+}
+
+void keyboard_listen(is_end end_flag, key_handle fn, uint16_t end_key)
+{
+    keyboard_clear();
+
+    while (!end_flag())
+    {
+        if (is_null())
+        {
+            __asm__ volatile("sti; hlt");
+            continue;
+        }
+
+        uint8_t sc = keyboard_read();
+        uint16_t code = (uint16_t)e0_prefix << 8 | (uint16_t)sc;
+        fn(code);
+        if (code == end_key) break;
+    }
 }

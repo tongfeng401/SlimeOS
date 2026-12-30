@@ -15,6 +15,7 @@
 #include "kernel/paging.h"
 #include "kernel/heap.h"
 #include "kernel/tss.h"
+#include "kernel/shell.h"
 
 extern uint32_t multiboot_info_addr;
 extern uint8_t  stack_bottom[];

@@ -40,8 +40,6 @@ void kernel_main(uint32_t magic, uint32_t info_addr)
 {
     serial_init();
     vga_init();
-    kprint("serial loaded successfully!\n");
-    kprint("vga loaded successfully!\n");
 
     if (magic != MULTIBOOT_BOOTLOADER_MAGIC)
     {
@@ -54,29 +52,26 @@ void kernel_main(uint32_t magic, uint32_t info_addr)
     max_phy = calc_max_phy();
     
     gdt_init();
-    kprint("gdt loaded successfully!\n");
     idt_init();
-    kprint("idt loaded successfully!\n");
     pic_init();
-    kprint("pic loaded successfully!\n");
     pit_init(120);
-    kprint("pit loaded successfully!\n");
     pmm_init();
-    kprint("pmm loaded successfully!\n");
     heap_init();
     paging_init(max_phy);
-    kprint("paging enable!\n");
     keyboard_init();
     tss_init();
     tss_load(0x28);
+    shell_init();
     print("Hello,SlimeOS!\n");
     // enter_userland(0x40000000, 0x40002000);
-    uint8_t word[10];
-    scan(word);
+    uint8_t *word = (uint8_t*)kmalloc(1024);
 
     __asm__ volatile("sti");
     while (1)
     {
+        print("root@SlimeOS:/$ ");
+        scan(word);
+        shell_main(word);
         __asm__ volatile("hlt");
     }
 }
